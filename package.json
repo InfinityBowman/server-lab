@@ -1,0 +1,67 @@
+{
+  "name": "server-lab",
+  "version": "1.0.0",
+  "description": "Docker-based lab for experimenting with server stacks under real-world scenarios",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:migrate": "tsx src/migrate.ts",
+    "db:seed": "tsx src/seed.ts",
+    "docker:up": "docker compose up -d",
+    "docker:multi": "docker compose -f docker-compose.yml -f docker-compose.multi.yml up -d",
+    "docker:down": "docker compose down -v",
+    "k6:baseline": "docker compose run --rm k6 run /scripts/baseline.js",
+    "k6:spike": "docker compose run --rm k6 run /scripts/spike.js",
+    "k6:sustained": "docker compose run --rm k6 run /scripts/sustained.js",
+    "scenario:migration": "bash scenarios/migration-under-load.sh",
+    "scenario:rolling": "bash scenarios/rolling-update.sh",
+    "scenario:pool": "bash scenarios/pool-exhaustion.sh",
+    "scenario:compare-frameworks": "bash scenarios/framework-compare.sh",
+    "scenario:compare-orms": "bash scenarios/orm-compare.sh",
+    "scenario:single-deploy": "bash scenarios/single-deploy.sh",
+    "scenario:blue-green": "bash scenarios/blue-green-deploy.sh",
+    "scenario:minimal-rolling": "bash scenarios/minimal-rolling.sh",
+    "dashboard:api": "tsx src/dashboard-api.ts",
+    "dashboard:ui": "pnpm --filter ui dev",
+    "dashboard": "tsx src/dashboard-api.ts & pnpm --filter ui dev; kill %1 2>/dev/null"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.26.2",
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.3.0",
+    "@fastify/cors": "^11.2.0",
+    "@hono/node-server": "^1.19.9",
+    "@prisma/adapter-pg": "^7.4.0",
+    "@prisma/client": "^7.4.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/express": "^5.0.6",
+    "@types/pg": "^8.16.0",
+    "better-sqlite3": "^12.6.2",
+    "drizzle-kit": "^0.31.9",
+    "drizzle-orm": "^0.45.1",
+    "express": "^5.2.1",
+    "fastify": "^5.7.4",
+    "hono": "^4.11.9",
+    "pg": "^8.18.0",
+    "postgres": "^3.4.8",
+    "prisma": "^7.4.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "better-sqlite3",
+      "esbuild",
+      "msw",
+      "prisma"
+    ]
+  }
+}

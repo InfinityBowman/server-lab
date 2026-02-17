@@ -1,0 +1,6 @@
+node_modules
+dist
+results
+data
+*.db
+src/orm/prisma/generated

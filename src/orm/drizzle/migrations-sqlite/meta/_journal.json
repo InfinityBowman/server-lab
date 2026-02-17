@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1771281054671,
+      "tag": "0000_safe_tigra",
+      "breakpoints": true
+    }
+  ]
+}
