@@ -123,3 +123,12 @@ Or edit `stack.config.ts` defaults directly.
 - **posts**: id, title, body, author_id (FK → users), created_at
 - **comments**: id, body, post_id (FK → posts), author_id (FK → users), created_at
 - `getFeed()` joins all three with comment counts — the perf-critical query
+
+## Code conventions
+
+- `INSTANCE_ID` is exported from `src/logger.ts` — import it from there, don't regenerate it
+- Dashboard API results endpoints use `resolve()` + prefix checking to prevent path traversal — maintain this pattern for any new file-serving endpoints
+- SSE endpoints (`/api/docker/logs`, `/api/scenarios/stream`) must guard all `reply.raw.write()` calls with `reply.raw.destroyed` checks and attach `proc.on('error')` handlers to spawned processes
+- Scenario shell scripts each contain their own boilerplate (colors, log helpers, cleanup trap) — duplicated intentionally for now but a `scenarios/common.sh` extraction would be a good cleanup
+- Prisma seed uses individual `create()` calls while Drizzle uses batch `insert().values()` — this is a known difference, not a bug
+- Framework adapters don't have explicit error handling — Fastify handles it automatically, Express/Hono will return 500s. Acceptable for a lab tool

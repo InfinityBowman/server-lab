@@ -1,4 +1,4 @@
-const INSTANCE_ID = process.env.INSTANCE_ID || `inst-${Math.random().toString(36).slice(2, 8)}`
+export const INSTANCE_ID = process.env.INSTANCE_ID || `inst-${Math.random().toString(36).slice(2, 8)}`
 
 type Level = 'info' | 'warn' | 'error' | 'debug'
 

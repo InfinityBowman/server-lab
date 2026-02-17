@@ -2,7 +2,7 @@ import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import { spawn, type ChildProcess } from 'child_process'
 import { readdir, readFile } from 'fs/promises'
-import { join } from 'path'
+import { join, resolve } from 'path'
 
 const PROJECT_DIR = new URL('..', import.meta.url).pathname
 
@@ -133,13 +133,21 @@ app.get('/api/docker/logs', async (req, reply) => {
 
   proc.stdout.on('data', (d) => send(d.toString()))
   proc.stderr.on('data', (d) => send(d.toString()))
+  proc.on('error', (err) => {
+    if (!reply.raw.destroyed) {
+      reply.raw.write(`event: error\ndata: ${err.message}\n\n`)
+      reply.raw.end()
+    }
+  })
   proc.on('close', () => {
     if (reply.raw.destroyed) return
     reply.raw.write('event: done\ndata: closed\n\n')
     reply.raw.end()
   })
 
-  req.raw.on('close', () => proc.kill())
+  req.raw.on('close', () => {
+    if (!proc.killed) proc.kill()
+  })
 })
 
 // Health + Seed proxy
@@ -235,19 +243,19 @@ app.post<{ Params: { name: string } }>('/api/scenarios/:name', async (req, reply
     env: { ...process.env, ...dockerEnv() },
   })
 
-  const scenario = {
+  const scenarioState = {
     name,
     process: proc,
     output: [] as string[],
     startedAt: Date.now(),
     done: false,
   }
-  activeScenario = scenario
+  activeScenario = scenarioState
 
-  proc.stdout.on('data', (d) => scenario.output.push(d.toString()))
-  proc.stderr.on('data', (d) => scenario.output.push(d.toString()))
+  proc.stdout.on('data', (d) => scenarioState.output.push(d.toString()))
+  proc.stderr.on('data', (d) => scenarioState.output.push(d.toString()))
   proc.on('close', () => {
-    scenario.done = true
+    scenarioState.done = true
   })
 
   reply.code(202)
@@ -300,20 +308,28 @@ app.get('/api/scenarios/stream', async (req, reply) => {
 
     if (!activeScenario || activeScenario !== scenario) {
       clearInterval(interval)
-      reply.raw.write('event: done\ndata: scenario changed\n\n')
-      reply.raw.end()
+      if (!reply.raw.destroyed) {
+        reply.raw.write('event: done\ndata: scenario changed\n\n')
+        reply.raw.end()
+      }
       return
     }
 
     while (sent < scenario.output.length) {
+      if (reply.raw.destroyed) {
+        clearInterval(interval)
+        return
+      }
       reply.raw.write(`data: ${scenario.output[sent].replace(/\n/g, '\ndata: ')}\n\n`)
       sent++
     }
 
     if (scenario.done) {
       clearInterval(interval)
-      reply.raw.write('event: done\ndata: scenario finished\n\n')
-      reply.raw.end()
+      if (!reply.raw.destroyed) {
+        reply.raw.write('event: done\ndata: scenario finished\n\n')
+        reply.raw.end()
+      }
     }
   }, 200)
 
@@ -338,7 +354,12 @@ app.get('/api/results', async () => {
 })
 
 app.get<{ Params: { name: string } }>('/api/results/:name', async (req, reply) => {
-  const dir = join(PROJECT_DIR, 'results', req.params.name)
+  const resultsRoot = resolve(PROJECT_DIR, 'results')
+  const dir = resolve(PROJECT_DIR, 'results', req.params.name)
+  if (!dir.startsWith(resultsRoot + '/')) {
+    reply.code(400)
+    return { error: 'Invalid path' }
+  }
   try {
     const files = await readdir(dir)
     return { name: req.params.name, files }
@@ -351,7 +372,12 @@ app.get<{ Params: { name: string } }>('/api/results/:name', async (req, reply) =
 app.get<{ Params: { name: string; file: string } }>(
   '/api/results/:name/:file',
   async (req, reply) => {
-    const filePath = join(PROJECT_DIR, 'results', req.params.name, req.params.file)
+    const resultsRoot = resolve(PROJECT_DIR, 'results')
+    const filePath = resolve(PROJECT_DIR, 'results', req.params.name, req.params.file)
+    if (!filePath.startsWith(resultsRoot + '/')) {
+      reply.code(400)
+      return { error: 'Invalid path' }
+    }
     try {
       const content = await readFile(filePath, 'utf-8')
       return { file: req.params.file, content }

@@ -1,6 +1,5 @@
 import type { Repository } from './types.js'
-
-const INSTANCE_ID = process.env.INSTANCE_ID || `inst-${Math.random().toString(36).slice(2, 8)}`
+import { INSTANCE_ID } from './logger.js'
 const startTime = Date.now()
 
 export async function healthHandler() {
