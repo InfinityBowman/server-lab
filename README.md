@@ -1,4 +1,4 @@
-# Server Lab
+# ServerForge
 
 A local Docker-based lab for experimenting with different server stacks and observing what happens under real-world scenarios: migrations under load, rolling updates, connection pool exhaustion, multi-instance load balancing, and more.
 
@@ -183,7 +183,7 @@ pnpm dashboard:ui     # Vite dev server only
 ## Project Structure
 
 ```
-server-lab/
+ServerForge/
 ├── stack.config.ts              # Active framework + ORM + DB selection
 ├── docker-compose.yml               # Single instance: app + postgres + k6
 ├── docker-compose.multi.yml         # Overlay: 3 replicas + nginx

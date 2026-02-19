@@ -29,7 +29,7 @@ async function loadFramework(): Promise<FrameworkAdapter> {
 }
 
 async function main() {
-  log('info', 'Starting server-lab', {
+  log('info', 'Starting ServerForge', {
     framework: config.framework,
     orm: config.orm,
     database: config.database,

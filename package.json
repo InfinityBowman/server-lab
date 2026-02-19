@@ -1,5 +1,5 @@
 {
-  "name": "server-lab",
+  "name": "serverforge",
   "version": "1.0.0",
   "description": "Docker-based lab for experimenting with server stacks under real-world scenarios",
   "type": "module",

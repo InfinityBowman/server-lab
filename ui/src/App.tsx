@@ -7,6 +7,7 @@ import { ScenarioLauncher } from '@/components/control/scenario-launcher'
 import { SeedControls } from '@/components/control/seed-controls'
 import { ResultsList } from '@/components/results/results-list'
 import { LogViewer } from '@/components/logs/log-viewer'
+import { ChaosWorkbench } from '@/components/chaos/chaos-workbench'
 import { useDockerStatus } from '@/hooks/use-docker-status'
 
 export default function App() {
@@ -16,14 +17,15 @@ export default function App() {
     <TooltipProvider delayDuration={200}>
       <div className="min-h-screen bg-background">
         <header className="border-b px-6 py-3">
-          <h1 className="text-lg font-semibold tracking-tight">Server Lab</h1>
+          <h1 className="text-lg font-semibold tracking-tight">ServerForge</h1>
           <p className="text-xs text-muted-foreground">Dashboard Control Panel</p>
         </header>
 
-        <main className="mx-auto max-w-5xl p-6">
+        <main className="mx-auto max-w-6xl p-6">
           <Tabs defaultValue="control">
             <TabsList>
               <TabsTrigger value="control">Control</TabsTrigger>
+              <TabsTrigger value="chaos">Chaos</TabsTrigger>
               <TabsTrigger value="results">Results</TabsTrigger>
               <TabsTrigger value="logs">Logs</TabsTrigger>
             </TabsList>
@@ -42,6 +44,10 @@ export default function App() {
                 <SeedControls />
               </div>
               <ScenarioLauncher />
+            </TabsContent>
+
+            <TabsContent value="chaos" className="mt-4" forceMount>
+              <ChaosWorkbench />
             </TabsContent>
 
             <TabsContent value="results" className="mt-4" forceMount>

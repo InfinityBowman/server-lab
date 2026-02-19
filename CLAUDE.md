@@ -1,8 +1,8 @@
-# Server Lab
+# ServerForge
 
 ## Project overview
 
-A Docker-based lab for experimenting with different Node.js server stacks under real-world scenarios (load testing, migrations under load, rolling updates, pool exhaustion). Not a production app — a learning/experimentation tool.
+A Docker-based platform for experimenting with different Node.js server stacks under real-world scenarios (load testing, migrations under load, rolling updates, pool exhaustion). Not a production app — a learning/experimentation tool.
 
 ## Stack
 
